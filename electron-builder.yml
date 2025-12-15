@@ -1,0 +1,95 @@
+appId: com.electron.app
+productName: Electron Desktop App
+directories:
+  buildResources: build
+  output: dist
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - 'out/**/*'
+  # Include built native addon
+  - 'src/native/build/Release/native_module.node'
+  - 'package.json'
+  - '!node_modules/**/*'
+  - 'node_modules/**/*'
+  - '!node_modules/.cache'
+  - '!node_modules/**/{CHANGELOG.md,README.md,README,readme.md,readme}'
+  - '!node_modules/**/{test,__tests__,tests,powered-test,example,examples}'
+  - '!node_modules/**/*.d.ts'
+  - '!node_modules/**/*.map'
+  - '!node_modules/**/.bin'
+  - '!node_modules/**/{.nyc_output,coverage,.coveralls.yml}'
+  - '!node_modules/**/{.eslintrc,.eslintrc.js,.eslintrc.json}'
+  - '!node_modules/**/{.travis.yml,.jshintrc,.babelrc}'
+  - '!node_modules/**/{.yarn-integrity,.yarn-metadata.json}'
+  - '!node_modules/**/{yarn.lock,package-lock.json}'
+asarUnpack:
+  - resources/**
+  - '**/native/**/*.node'
+
+extraResources:
+  - from: src/native/build/Release/native_module.node
+    to: native/build/Release/native_module.node
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  executableName: Electron Desktop App
+  icon: build/icon.ico
+  requestedExecutionLevel: asInvoker
+nsis:
+  artifactName: ${name}-${version}-setup.${ext}
+  shortcutName: Electron Desktop App
+  uninstallDisplayName: Electron Desktop App
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  allowToChangeInstallationDirectory: true
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  deleteAppDataOnUninstall: false
+  runAfterFinish: true
+  menuCategory: false
+mac:
+  target:
+    - target: default
+      arch:
+        - x64
+        - arm64
+  category: public.app-category.utilities
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    - NSCameraUsageDescription: Application requests access to the device's camera.
+    - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
+    - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
+    - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
+  notarize: false
+dmg:
+  artifactName: ${name}-${version}.${ext}
+  title: Electron Desktop App
+linux:
+  target:
+    - AppImage
+    - deb
+    - rpm
+  maintainer: electronjs.org
+  category: Utility
+  icon: build/icon.png
+appImage:
+  artifactName: ${name}-${version}.${ext}
+npmRebuild: true
+publish:
+  # Dùng GitHub Releases làm update server
+  provider: github
+  owner: hoangsnake
+  repo: my-electron-app
+  releaseType: release
+  # Nếu repo private, electron-builder sẽ dùng GH_TOKEN (env) khi build/publish

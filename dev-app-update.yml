@@ -1,0 +1,4 @@
+provider: github
+owner: hoangsnake
+repo: my-electron-app
+updaterCacheDirName: app_desktop_electron-updater
